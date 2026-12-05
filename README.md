@@ -1,4 +1,6 @@
-# OpenWrt luci feed
+# OpenWrt LuCI feed (historical fork)
+
+This repository is a historical fork of [openwrt/luci](https://github.com/openwrt/luci), based on the February 2020 upstream snapshot. It is not a current supported OpenWrt release. See [audit notes](AUDIT_REPORT.md) for scope and limitations. Use a supported OpenWrt release for production.
 
 [![Translation status](https://hosted.weblate.org/widgets/openwrt/-/svg-badge.svg)](https://hosted.weblate.org/engage/openwrt/?utm_source=widget)
 
@@ -23,8 +25,8 @@ To install all its package definitions, run:
 
 You can browse the generated API documentation directly on Github.
 
- - [Server side Lua APIs](http://openwrt.github.io/luci/api/index.html)
- - [Client side JavaScript APIs](http://openwrt.github.io/luci/jsapi/index.html)
+ - [Server side Lua APIs](https://openwrt.github.io/luci/api/index.html)
+ - [Client side JavaScript APIs](https://openwrt.github.io/luci/jsapi/index.html)
 
 ## Development
 
