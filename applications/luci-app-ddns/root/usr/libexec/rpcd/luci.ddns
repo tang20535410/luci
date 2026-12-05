@@ -51,11 +51,11 @@ local methods = {
 			-- Fallback to default logdir with unsecure path
 			if dirlog:match('%.%.%/') then dirlog = "/var/log/ddns" end
 
-			if args and args.service_name and fs.access("%s/%s.log" % { dirlog, args.service_name }) then
+			if args and type(args.service_name) == "string" and args.service_name:match("^[%w_%-]+$") and fs.access("%s/%s.log" % { dirlog, args.service_name }) then
 				result = fs.readfile("%s/%s.log" % { dirlog, args.service_name })
 			end
 
-			uci.unload()
+			uci:unload("ddns")
 
 			return { result = result }
 		end
@@ -75,6 +75,7 @@ local methods = {
 					ip = fs.readfile("%s/%s.ip" % { rundir, section })
 				else
 					local dnsserver	= s["dns_server"] or ""
+					local use_ipv6 = tonumber(s["use_ipv6"] or 0)
 					local force_ipversion = tonumber(s["force_ipversion"] or 0)
 					local force_dnstcp = tonumber(s["force_dnstcp"] or 0)
 					local is_glue = tonumber(s["is_glue"] or 0)
@@ -86,17 +87,17 @@ local methods = {
 					if (force_dnstcp == 1) then command[#command+1] = [[t]] end
 					if (is_glue == 1) then command[#command+1] = [[g]] end
 					command[#command+1] = [[l ]]
-					command[#command+1] = lookup_host
+					command[#command+1] = util.shellquote(lookup_host)
 					command[#command+1] = [[ -S ]]
-					command[#command+1] = section
-					if (#dnsserver > 0) then command[#command+1] = [[ -d ]] .. dnsserver end
+					command[#command+1] = util.shellquote(section)
+					if (#dnsserver > 0) then command[#command+1] = [[ -d ]] .. util.shellquote(dnsserver) end
 					command[#command+1] = [[ -- get_registered_ip]]
-					line = util.exec(table.concat(command))
+					ip = util.exec(table.concat(command))
 				end
 
-				local last_update = tonumber(fs.readfile("%s/%s.update" % { rundir, section } ) or 0)
+				local last_update = tonumber(fs.readfile("%s/%s.update" % { rundir, section } )) or 0
 				local next_update, converted_last_update
-				local pid  = tonumber(fs.readfile("%s/%s.pid" % { rundir, section } ) or 0)
+				local pid  = tonumber(fs.readfile("%s/%s.pid" % { rundir, section } )) or 0
 
 				if pid > 0 and not nixio.kill(pid, 0) then
 					pid = 0
@@ -223,7 +224,7 @@ local methods = {
 			res['has_curl'] = has_curl() or false
 
 			res['has_ssl'] = has_wgetssl() or has_curlssl() or (has_fetch() and has_fetchssl()) or false
-			res['has_proxy'] = has_wgetssl() or has_curlpxy() or has_fetch() or has_bbwget or false
+			res['has_proxy'] = has_wgetssl() or has_curlpxy() or has_fetch() or has_bbwget() or false
 			res['has_forceip'] = has_wgetssl() or has_curl() or has_fetch() or false
 			res['has_bindnet'] = has_curl() or has_wgetssl() or false
 
