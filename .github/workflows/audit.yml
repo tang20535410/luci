@@ -1,0 +1,43 @@
+name: Historical fork audit
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Lua 5.1
+        run: sudo apt-get update && sudo apt-get install -y lua5.1
+      - name: Check Lua changes and run RPC regressions
+        run: |
+          luac5.1 -p modules/luci-mod-rpc/luasrc/jsonrpc.lua
+          luac5.1 -p modules/luci-mod-rpc/luasrc/controller/rpc.lua
+          luac5.1 -p applications/luci-app-ddns/root/usr/libexec/rpcd/luci.ddns
+          lua5.1 tests/audit/jsonrpc.lua
+      - name: Check updated JSON
+        run: python3 -m json.tool applications/luci-app-ddns/root/usr/share/rpcd/acl.d/luci-app-ddns.json >/dev/null
+      - name: Check updated JavaScript
+        run: node --check modules/luci-mod-status/htdocs/luci-static/resources/view/status/connections.js
+      - name: Inventory and static triage
+        run: python3 tests/audit/inventory.py
+      - name: Archive inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-inventory
+          path: audit-inventory.json
+  history-secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan reachable history (redacted)
+        run: python3 tests/audit/history_scan.py
