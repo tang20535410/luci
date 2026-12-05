@@ -234,7 +234,7 @@
 	<header>
 		<div class="container">
 			<span class="showSide"></span>
-			<a class="brand PC-hide" href="#"><%=boardinfo.hostname or "?"%></a>
+			<a class="brand PC-hide" href="#"><%=striptags(boardinfo.hostname or "?")%></a>
 			<div class="btn-con pull-right">
 				<span id="xhr_poll_status" style="display:none" onclick="XHR.running() ? XHR.halt() : XHR.run()">
 					<span class="label success" id="xhr_poll_status_on"><span class="mobile-hide">
@@ -259,7 +259,7 @@
 		<div class="main-left">
 			<div class="nav-container">
 				<a class="brand" href="#">
-					<%=boardinfo.hostname or "?"%></a>
+					<%=striptags(boardinfo.hostname or "?")%></a>
 				<div class="navbar-container" id="navBox">
 					<% render_topmenu() %>
 				</div>
@@ -270,7 +270,7 @@
 				<div class="logoImg">
                                         <img class="mobile-hide" src="<%=media%>/logo.png" alt="Rosy">
                                         <img src="<%=media%>/mobile-loginBG.png" class="PC-hide">
-                                	<a class="brand" href="#"><%=boardinfo.hostname or "?"%></a>
+                                	<a class="brand" href="#"><%=striptags(boardinfo.hostname or "?")%></a>
                                 </div>
 				<div class="container">
 					<%- if luci.sys.process.info("uid") == 0 and luci.sys.user.getuser("root") and not luci.sys.user.getpasswd("root") then -%>
