@@ -9,12 +9,12 @@ function resolve(mod, method)
 	local path = luci.util.split(method, ".")
 	
 	for j=1, #path-1 do
-		if not type(mod) == "table" then
-			break
+		if type(mod) ~= "table" then
+			return nil
 		end
 		mod = rawget(mod, path[j])
-		if not mod then
-			break
+		if mod == nil then
+			return nil
 		end
 	end
 	mod = type(mod) == "table" and rawget(mod, path[#path]) or nil
@@ -31,7 +31,7 @@ function handle(tbl, rawsource, ...)
 	local success = false
 	
 	if stat then
-		if type(json.method) == "string"
+		if type(json) == "table" and type(json.method) == "string"
 		 and (not json.params or type(json.params) == "table") then
 			local method = resolve(tbl, json.method)
 			if method then
@@ -42,8 +42,8 @@ function handle(tbl, rawsource, ...)
 			 	 nil, {code=-32601, message="Method not found."})
 			end
 		else
-			response = reply(json.jsonrpc, json.id,
-			 nil, {code=-32600, message="Invalid request."})
+			response = reply(type(json) == "table" and json.jsonrpc or "2.0",
+			 type(json) == "table" and json.id or nil, nil, {code=-32600, message="Invalid request."})
 		end
 	else
 		response = reply("2.0", nil,
@@ -60,7 +60,7 @@ function reply(jsonrpc, id, res, err)
 	-- 1.0 compatibility
 	if jsonrpc ~= "2.0" then
 		jsonrpc = nil
-		res = res or luci.json.null
+		if res == nil then res = luci.json.null end
 		err = err or luci.json.null
 	end
 	
@@ -75,7 +75,10 @@ function proxy(method, ...)
 		return nil, {code=-32602, message="Invalid params.", data=table.remove(res, 1)} 
 	else
 		if #res <= 1 then
-			return res[1] or luci.json.null
+			if res[1] == nil then
+				return luci.json.null
+			end
+			return res[1]
 		else
 			return res
 		end

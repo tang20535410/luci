@@ -96,9 +96,10 @@ function rpc_auth()
 	server.login = function(...)
 		local challenge = server.challenge(...)
 		if challenge then
-			http.header("Set-Cookie", 'sysauth=%s; path=%s' %{
+			http.header("Set-Cookie", 'sysauth=%s; path=%s; SameSite=Strict; HttpOnly%s' %{
 				challenge.sid,
-				http.getenv("SCRIPT_NAME")
+				http.getenv("SCRIPT_NAME"),
+				http.getenv("HTTPS") == "on" and "; Secure" or ""
 			})
 			return challenge.sid
 		end
